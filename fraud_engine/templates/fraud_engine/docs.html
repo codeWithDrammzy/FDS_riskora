@@ -1,0 +1,840 @@
+{% extends "fraud_engine/base.html" %}
+
+{% block title %}How Riskora Protects Your Store{% endblock %}
+
+{% block content %}
+
+<!-- ============ LAYOUT ============ -->
+<div class="layout">
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="mainContent">
+
+        <div class="page-header reveal">
+            <h1 class="page-title">How Riskora Protects Your Store</h1>
+            <p class="page-subtitle">Fraud detection that works in the background &mdash; so you can focus on growing your business.</p>
+        </div>
+
+        <!-- Introduction -->
+        <div class="section reveal" id="introduction">
+            <div class="section-header">
+                <h2><i class="fas fa-circle-info"></i> What is Riskora?</h2>
+            </div>
+            <p>Riskora watches every transaction on your store and tells you in real time whether it looks safe, suspicious, or fraudulent. It runs silently in the background &mdash; your customers never notice it, but fraudulent orders get flagged before they cost you money.</p>
+        </div>
+
+        <!-- Getting Started From Zero -->
+        <div class="section reveal" id="setup-guide">
+            <div class="section-header">
+                <h2><i class="fas fa-list-ol"></i> Getting Started From Zero</h2>
+            </div>
+            <p>Follow these steps in order to go from zero to having Riskora actively protecting your store. Each step builds on the last.</p>
+
+            <div class="setup-steps">
+
+                <!-- Step 1 -->
+                <div class="setup-step">
+                    <div class="setup-step-marker">
+                        <div class="setup-step-num">1</div>
+                        <div class="setup-step-icon"><i class="fas fa-user-plus"></i></div>
+                    </div>
+                    <div class="setup-step-body">
+                        <h3>Create your account</h3>
+                        <p>Go to the <a href="{% url 'signup' %}" class="inline-link">Sign Up</a> page and fill in your business name, pick the category that best describes what you sell (e.g. Fashion, Electronics, Digital Goods), choose a username and password, and you're done. The whole process takes under a minute.</p>
+                        <div class="setup-step-hint">
+                            <i class="fas fa-circle-check"></i>
+                            <span><strong>You'll know this worked when</strong> you land on your dashboard and see your stats cards (Total Checked, Approved, etc.) and a Developer card with your API key.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="setup-step">
+                    <div class="setup-step-marker">
+                        <div class="setup-step-num">2</div>
+                        <div class="setup-step-icon"><i class="fas fa-key"></i></div>
+                    </div>
+                    <div class="setup-step-body">
+                        <h3>Find your API URL and API key</h3>
+                        <p>On your dashboard, look for the <strong>Developer</strong> card. You'll see two rows:</p>
+                        <p><strong>API URL</strong> &mdash; this is the web address your website will send transaction data to. Think of it as Riskora's "front door".<br>
+                        <strong>API Key</strong> &mdash; this is a secret code that proves the request is really coming from your account. Never share it publicly.</p>
+                        <p>Both rows have their own <strong>Copy</strong> button &mdash; click to copy the value to your clipboard.</p>
+                        <div class="setup-step-hint">
+                            <i class="fas fa-lightbulb"></i>
+                            <span><strong>What these are for:</strong> In the next step, your website will use the API URL to know <em>where</em> to send data, and the API Key to prove <em>who</em> is sending it. You can think of the URL as the address and the key as the house key.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="setup-step">
+                    <div class="setup-step-marker">
+                        <div class="setup-step-num">3</div>
+                        <div class="setup-step-icon"><i class="fas fa-paper-plane"></i></div>
+                    </div>
+                    <div class="setup-step-body">
+                        <h3>Add these values to your website</h3>
+                        <p>Hand the API URL and API key to whoever builds or maintains your website (your developer). If you're technical yourself, add these two lines to your site's configuration or environment variables:</p>
+                        <div class="setup-step-code">
+                            <div class="code-group">
+                                <div class="code-group-header">
+                                    <span class="code-lang">config</span>
+                                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                                </div>
+                                <div class="code-block"><code>RISKORA_API_URL = "https://your-domain.com/check-transaction/"
+RISKORA_API_KEY  = "rk_live_xxxxxxxxxxxxxxxxxxxx"</code></div>
+                            </div>
+                        </div>
+                        <p>Your developer will know exactly where to put these &mdash; they go into whatever system your website uses to talk to external services.</p>
+                        <div class="setup-step-hint">
+                            <i class="fas fa-link"></i>
+                            <span>See the <a href="#authentication" class="inline-link">Authentication</a> section below for the full technical details on how these values are used in an API call.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="setup-step">
+                    <div class="setup-step-marker">
+                        <div class="setup-step-num">4</div>
+                        <div class="setup-step-icon"><i class="fas fa-bolt"></i></div>
+                    </div>
+                    <div class="setup-step-body">
+                        <h3>Send your first transaction check</h3>
+                        <p>At the exact moment a customer completes payment on your store, your website sends Riskora the order details &mdash; things like the order ID, the buyer's email, the amount, and their IP address. Riskora checks all of this in under a second and replies with a verdict: <strong>approved</strong>, <strong>pending_review</strong>, or <strong>blocked</strong>.</p>
+                        <p>Your website then decides what to do: ship the order, hold it for a quick check, or reject it.</p>
+                        <div class="setup-step-hint">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>Jump to the <a href="#endpoint" class="inline-link">Endpoint Reference</a> section below for the exact code your developer needs, including which fields are required and which are optional.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="setup-step">
+                    <div class="setup-step-marker">
+                        <div class="setup-step-num">5</div>
+                        <div class="setup-step-icon"><i class="fas fa-chart-line"></i></div>
+                    </div>
+                    <div class="setup-step-body">
+                        <h3>See it show up on your dashboard</h3>
+                        <p>After your site sends a real transaction to Riskora, log back into your <a href="{% url 'dashboard' %}" class="inline-link">Dashboard</a> and check the <strong>Recent Activity</strong> table. You should see the transaction listed with its risk score and verdict (Approved, Pending Review, or Blocked).</p>
+                        <div class="setup-step-hint">
+                            <i class="fas fa-circle-check"></i>
+                            <span><strong>You'll know the connection is working when</strong> you see at least one transaction appear here. If you don't see it, double-check that the API URL and API Key in your site's settings match exactly what's shown on the Developer card.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="setup-step">
+                    <div class="setup-step-marker">
+                        <div class="setup-step-num">6</div>
+                        <div class="setup-step-icon"><i class="fas fa-bell"></i></div>
+                    </div>
+                    <div class="setup-step-body">
+                        <h3>Set up a webhook so Riskora can alert you directly <span class="setup-step-optional">Recommended</span></h3>
+                        <p>Right now, to find out about risky transactions you have to log into Riskora and check the dashboard. A <strong>webhook</strong> changes that &mdash; it's a way for Riskora to <em>automatically notify your website</em> the moment something looks risky, so you don't have to keep checking manually.</p>
+                        <p>Here's how to turn it on:</p>
+                        <p><strong>1.</strong> Go to your <a href="{% url 'dashboard' %}" class="inline-link">Dashboard</a> and find the <strong>Webhook Configuration</strong> card. Paste in a webhook URL &mdash; this is a web address on <em>your own server</em> that Riskora will send alerts to.</p>
+                        <p><strong>2.</strong> Ask your developer to build one simple page on your website that receives these alerts. When a risky transaction comes in, Riskora will POST a JSON payload (a structured data package containing the transaction details) to that page.</p>
+                        <p><strong>3.</strong> Save your webhook settings. From now on, every time Riskora flags or blocks a transaction, your server gets notified instantly.</p>
+                        <div class="setup-step-hint">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>See the <a href="#webhooks" class="inline-link">Webhooks</a> section below for the full technical details, including the payload format and how to verify that the alert really came from Riskora.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 7 -->
+                <div class="setup-step">
+                    <div class="setup-step-marker">
+                        <div class="setup-step-num">7</div>
+                        <div class="setup-step-icon"><i class="fas fa-shield-halved"></i></div>
+                    </div>
+                    <div class="setup-step-body">
+                        <h3>You're set up</h3>
+                        <p>Riskora is now protecting your store. Normal, legitimate transactions will pass through quietly &mdash; your customers won't notice anything different. You'll only hear about an order when something actually looks risky.</p>
+                        <p>The more transactions Riskora evaluates, the better it gets at spotting fraud specific to your business. If you ever mark a transaction as <strong>confirmed fraud</strong> or <strong>false positive</strong> from the transaction detail page, that feedback helps Riskora learn and improve across the entire network.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Getting Started / Quick Links -->
+        {% if user.is_authenticated %}
+        <div class="section reveal" id="getting-started">
+            <div class="section-header">
+                <h2><i class="fas fa-rocket"></i> Quick Links</h2>
+            </div>
+            <p>Ready to integrate? Head to your dashboard to grab your API key and configuration snippet.</p>
+            <a href="{% url 'dashboard' %}" class="btn"><i class="fas fa-gauge-high"></i> Go to Dashboard</a>
+        </div>
+        {% else %}
+        <div class="section reveal" id="getting-started">
+            <div class="section-header">
+                <h2><i class="fas fa-rocket"></i> Getting Started</h2>
+            </div>
+            <p>Creating an account takes less than a minute. Once signed up, you'll receive an API key that authenticates every request you send to Riskora.</p>
+            <a href="{% url 'signup' %}" class="btn"><i class="fas fa-user-plus"></i> Create Your Account</a>
+        </div>
+        {% endif %}
+
+        <!-- Live Interactive Demo (logged-out only) -->
+        {% if not user.is_authenticated and demo_api_key %}
+        <div class="section reveal" id="live-demo">
+            <div class="section-header">
+                <h2><i class="fas fa-play-circle"></i> Live Demo</h2>
+            </div>
+            <p>Try Riskora right now. Click a scenario below to send a real transaction through our fraud engine and see the verdict live.</p>
+
+            <div class="demo-container">
+                <div class="demo-box" id="demo-box-site">
+                    <span class="demo-box-icon"><i class="fas fa-cart-shopping" style="color:var(--blue);"></i></span>
+                    <div class="demo-box-label">Your E-Commerce Site</div>
+                    <div class="demo-box-sub">Sends transaction data</div>
+                </div>
+                <div class="demo-arrow" id="demo-arrow">
+                    <div class="demo-arrow-label" id="demo-arrow-label">&nbsp;</div>
+                    <div class="demo-arrow-line"><div class="demo-dot"></div></div>
+                </div>
+                <div class="demo-box" id="demo-box-riskora">
+                    <span class="demo-box-icon"><i class="fas fa-shield-halved" style="color:#16a34a;"></i></span>
+                    <div class="demo-box-label">Riskora</div>
+                    <div class="demo-box-sub">Returns verdict instantly</div>
+                </div>
+            </div>
+
+            <div class="demo-buttons">
+                <button class="demo-btn" onclick="runDemo('normal')">
+                    <i class="fas fa-circle-check" style="color:#16a34a;"></i> Normal purchase
+                </button>
+                <button class="demo-btn" onclick="runDemo('suspicious')">
+                    <i class="fas fa-exclamation-triangle" style="color:#ea580c;"></i> Suspicious purchase
+                </button>
+                <button class="demo-btn" onclick="runDemo('fraudulent')">
+                    <i class="fas fa-ban" style="color:#dc2626;"></i> Fraudulent purchase
+                </button>
+            </div>
+
+            <div class="demo-result" id="demo-result">
+                <div class="demo-result-header" id="demo-result-header"></div>
+                <div class="demo-result-body">
+                    <div class="demo-result-score" id="demo-result-score"></div>
+                    <div class="demo-result-reasons" id="demo-result-reasons"></div>
+                    <div class="demo-result-raw">
+                        <details>
+                            <summary>View raw API response</summary>
+                            <div class="code-block" style="margin-top:0.4rem;"><code id="demo-result-raw"></code></div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ============ FOR YOUR DEVELOPER DIVIDER ============ -->
+        <div class="developer-divider reveal" id="dev-divider">
+            <div class="developer-divider-icon"><i class="fas fa-code"></i></div>
+            <h2>For Your Developer</h2>
+            <p>This section contains the technical details for integrating Riskora. If you're not a developer, share this page with whoever builds or maintains your website &mdash; they'll have everything they need below.</p>
+        </div>
+
+        <!-- Authentication -->
+        <div class="section reveal" id="authentication">
+            <div class="section-header">
+                <h2><i class="fas fa-key"></i> Authentication</h2>
+            </div>
+            <p>Every API call must include your API key in the <code>X-API-Key</code> HTTP header. You can find your key on the <a href="{% url 'dashboard' %}" class="inline-link">Dashboard</a> after signing up.</p>
+            <div class="code-group">
+                <div class="code-group-header">
+                    <span class="code-lang">bash</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                </div>
+                <div class="code-block"><code>curl -X POST https://your-domain.com/check-transaction/ \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_API_KEY_HERE" \
+  -d '{
+    "external_reference": "ORD-10042",
+    "buyer_id": "buyer_8812",
+    "amount": "45000.00",
+    "currency": "NGN",
+    "buyer_email": "customer@example.com",
+    "ip_address": "197.15.43.102",
+    "device_fingerprint": "fp_abc123xyz"
+  }'</code></div>
+            </div>
+        </div>
+
+        <!-- Endpoint Reference -->
+        <div class="section reveal" id="endpoint">
+            <div class="section-header">
+                <h2><i class="fas fa-plug"></i> Endpoint Reference</h2>
+            </div>
+            <p>Submit a transaction for real-time fraud evaluation. Returns a risk score, a verdict, and the list of rules that contributed to the score.</p>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method-badge post">POST</span>
+                    <span class="endpoint-path">/check-transaction/</span>
+                    <div class="endpoint-badges">
+                        <span class="ep-badge auth"><i class="fas fa-lock"></i> API Key</span>
+                        <span class="ep-badge rate"><i class="fas fa-gauge-high"></i> 100/min</span>
+                    </div>
+                </div>
+                <div class="endpoint-body">
+
+                    <h3 style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:0.8rem;">Request Fields</h3>
+                    <div class="table-wrap">
+                        <table class="field-table">
+                            <thead>
+                                <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>external_reference</code><span class="badge-req">Required</span></td>
+                                    <td>String</td>
+                                    <td>Your unique transaction/order ID.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>buyer_id</code><span class="badge-req">Required</span></td>
+                                    <td>String</td>
+                                    <td>Unique identifier for the buyer in your system.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>amount</code><span class="badge-req">Required</span></td>
+                                    <td>Decimal</td>
+                                    <td>Transaction amount (max 12 digits, 2 decimal places).</td>
+                                </tr>
+                                <tr>
+                                    <td><code>buyer_email</code><span class="badge-opt">Optional</span></td>
+                                    <td>Email</td>
+                                    <td>Buyer's account email address.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>currency</code><span class="badge-def">default: NGN</span></td>
+                                    <td>String</td>
+                                    <td>ISO currency code.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ip_address</code><span class="badge-opt">Optional</span></td>
+                                    <td>IP Address</td>
+                                    <td>Buyer's IP address at time of purchase.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>device_fingerprint</code><span class="badge-opt">Optional</span></td>
+                                    <td>String</td>
+                                    <td>Device fingerprint string from your client SDK.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>buyer_account_age_days</code><span class="badge-def">default: 0</span></td>
+                                    <td>Integer</td>
+                                    <td>Age of the buyer's account in days on your platform.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>buyer_past_orders_count</code><span class="badge-def">default: 0</span></td>
+                                    <td>Integer</td>
+                                    <td>Number of prior orders from this buyer.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>status</code><span class="badge-def">default: success</span></td>
+                                    <td>Choice</td>
+                                    <td><code>pending</code>, <code>success</code>, or <code>failed</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>payment_email</code><span class="badge-opt">Optional</span></td>
+                                    <td>Email</td>
+                                    <td>Email from the payment processor (e.g. Flutterwave).</td>
+                                </tr>
+                                <tr>
+                                    <td><code>payment_name</code><span class="badge-opt">Optional</span></td>
+                                    <td>String</td>
+                                    <td>Name on the payment method.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="font-size:1rem; font-weight:700; color:var(--text); margin:1.5rem 0 0.6rem; display:flex; align-items:center; gap:0.4rem;"><i class="fas fa-terminal" style="color:var(--blue);"></i> Example Request</h3>
+                    <div class="code-group">
+                        <div class="code-group-header">
+                            <span class="code-lang">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="code-block"><code>curl -X POST https://your-domain.com/check-transaction/ \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: rk_live_a1b2c3d4e5f6" \
+  -d '{
+    "external_reference": "ORD-20240718-001",
+    "buyer_id": "cust_918273",
+    "buyer_email": "ada@example.com",
+    "amount": "125000.00",
+    "currency": "NGN",
+    "ip_address": "105.112.44.78",
+    "device_fingerprint": "fp_8f3k1m9x",
+    "buyer_account_age_days": 3,
+    "buyer_past_orders_count": 1,
+    "status": "success",
+    "payment_email": "ada@example.com",
+    "payment_name": "Ada Obi"
+  }'</code></div>
+                    </div>
+
+                    <h3 style="font-size:1rem; font-weight:700; color:var(--text); margin:1.5rem 0 0.6rem; display:flex; align-items:center; gap:0.4rem;"><i class="fas fa-circle-check" style="color:#16a34a;"></i> Approved Response <span class="code-tag code-2xx">200</span></h3>
+                    <div class="code-group">
+                        <div class="code-group-header">
+                            <span class="code-lang">json</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="code-block"><code>{
+  "external_reference": "ORD-20240718-001",
+  "risk_score": 0,
+  "verdict": "approved",
+  "reasons": []
+}</code></div>
+                    </div>
+
+                    <h3 style="font-size:1rem; font-weight:700; color:var(--text); margin:1.5rem 0 0.6rem; display:flex; align-items:center; gap:0.4rem;"><i class="fas fa-circle-xmark" style="color:#dc2626;"></i> Blocked Response <span class="code-tag code-4xx">200</span></h3>
+                    <div class="code-group">
+                        <div class="code-group-header">
+                            <span class="code-lang">json</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="code-block"><code>{
+  "external_reference": "ORD-20240718-001",
+  "risk_score": 75,
+  "verdict": "blocked",
+  "reasons": [
+    {"rule": "velocity", "detail": 4, "points": 30},
+    {"rule": "ip_device_mismatch", "detail": {"ip_is_new": true, "device_is_new": true}, "points": 40},
+    {"rule": "new_account_high_value", "detail": {"account_age_days": 3, "amount": 125000.0, "merchant_threshold": 50000.0}, "points": 25},
+    {"rule": "payment_identity_mismatch", "detail": {"account_email": "ada@example.com", "payment_email": "unknown@different.com"}, "points": 20}
+  ]
+}</code></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Webhooks -->
+        <div class="section reveal" id="webhooks">
+            <div class="section-header">
+                <h2><i class="fas fa-webhook"></i> Webhooks</h2>
+            </div>
+            <p>Riskora can send real-time notifications to your server whenever a transaction is scored <code>pending_review</code> or <code>blocked</code>. To enable this, set a <code>webhook_url</code> in your <a href="{% url 'dashboard' %}" class="inline-link">Dashboard</a> under the Webhook Configuration section.</p>
+            <p>When a qualifying event occurs, Riskora sends a signed JSON POST request to that URL containing the transaction details.</p>
+
+            <h3 style="font-size:1rem; font-weight:700; color:var(--text); margin:1.5rem 0 0.6rem; display:flex; align-items:center; gap:0.4rem;"><i class="fas fa-code" style="color:var(--blue);"></i> Example Payload</h3>
+            <div class="code-group">
+                <div class="code-group-header">
+                    <span class="code-lang">json</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                </div>
+                <div class="code-block"><code>{
+  "external_reference": "ORD-20240718-001",
+  "risk_score": 75,
+  "verdict": "blocked",
+  "reasons": [
+    {"rule": "velocity", "detail": 4, "points": 30},
+    {"rule": "ip_device_mismatch", "detail": {"ip_is_new": true, "device_is_new": true}, "points": 40}
+  ],
+  "timestamp": "2024-07-18T14:32:05Z"
+}</code></div>
+            </div>
+
+            <h3 style="font-size:1rem; font-weight:700; color:var(--text); margin:1.5rem 0 0.6rem; display:flex; align-items:center; gap:0.4rem;"><i class="fas fa-shield-halved" style="color:#16a34a;"></i> Verifying Webhooks</h3>
+            <p>Every webhook request includes an <code>X-Riskora-Signature</code> header containing an HMAC-SHA256 signature of the raw request body, computed using your <strong>webhook secret</strong>. Always verify this signature before processing the payload.</p>
+            <div class="code-group">
+                <div class="code-group-header">
+                    <span class="code-lang">python</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                </div>
+                <div class="code-block"><code>import hmac, hashlib
+
+def verify_webhook(request_body, signature_header, webhook_secret):
+    expected = hmac.new(
+        webhook_secret.encode("utf-8"),
+        request_body,
+        hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(expected, signature_header)</code></div>
+            </div>
+        </div>
+
+        <!-- Reporting Feedback -->
+        <div class="section reveal" id="feedback">
+            <div class="section-header">
+                <h2><i class="fas fa-comment-dots"></i> Reporting Feedback</h2>
+            </div>
+            <p>After reviewing a transaction, you can tell Riskora whether its verdict was correct. This feedback closes the loop &mdash; it helps Riskora learn your specific patterns and continuously improve its detection accuracy across all merchants.</p>
+
+            <div class="endpoint-card">
+                <div class="endpoint-header">
+                    <span class="method-badge post">POST</span>
+                    <span class="endpoint-path">/transactions/{id}/feedback/</span>
+                    <div class="endpoint-badges">
+                        <span class="ep-badge auth"><i class="fas fa-lock"></i> API Key</span>
+                    </div>
+                </div>
+                <div class="endpoint-body">
+                    <h3 style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:0.8rem;">Request Fields</h3>
+                    <div class="table-wrap">
+                        <table class="field-table">
+                            <thead>
+                                <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>outcome</code><span class="badge-req">Required</span></td>
+                                    <td>Choice</td>
+                                    <td><code>confirmed_fraud</code> or <code>false_positive</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>notes</code><span class="badge-opt">Optional</span></td>
+                                    <td>String</td>
+                                    <td>Any additional context about this transaction (e.g. manual review notes).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="font-size:1rem; font-weight:700; color:var(--text); margin:1.5rem 0 0.6rem; display:flex; align-items:center; gap:0.4rem;"><i class="fas fa-terminal" style="color:var(--blue);"></i> Example Request</h3>
+                    <div class="code-group">
+                        <div class="code-group-header">
+                            <span class="code-lang">bash</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                        <div class="code-block"><code>curl -X POST https://your-domain.com/transactions/42/feedback/ \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: rk_live_a1b2c3d4e5f6" \
+  -d '{
+    "outcome": "confirmed_fraud",
+    "notes": "Customer confirmed chargeback filed. Stolen card used."
+  }'</code></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cross-Merchant Protection -->
+        <div class="section reveal" id="cross-merchant">
+            <div class="section-header">
+                <h2><i class="fas fa-users-shield"></i> Cross-Merchant Protection</h2>
+            </div>
+            <p>Riskora's network protection works by sharing <strong>confirmed fraud cases</strong> across merchants. When you mark a transaction as <code>confirmed_fraud</code> through the feedback endpoint above, that signal becomes available to every other merchant on the platform &mdash; helping them block the same fraudsters before they strike again.</p>
+            <p>We will <strong>never</strong> share a raw suspicion, a pending_review verdict, or one merchant's own opinion about a transaction. A case is only shared after the originating merchant has explicitly confirmed it as real fraud. This ensures that the intelligence you receive from Riskora's network is trustworthy and actionable, and that no merchant's internal review process is exposed to anyone else.</p>
+        </div>
+
+        <!-- Rate Limits -->
+        <div class="section reveal" id="rate-limits">
+            <div class="section-header">
+                <h2><i class="fas fa-gauge-high"></i> Rate Limits</h2>
+            </div>
+            <p>To ensure stability for all merchants, Riskora limits each account to <strong>100 requests per minute</strong> on the <code>/check-transaction/</code> endpoint. If you exceed this limit you'll receive a <code>429 Too Many Requests</code> response. Rate limits are keyed to your API key.</p>
+            <p>Need higher limits for high-volume campaigns? <a href="mailto:support@riskora.io" class="inline-link">Contact us</a>.</p>
+        </div>
+
+        <!-- Response Codes -->
+        <div class="section reveal" id="response-codes">
+            <div class="section-header">
+                <h2><i class="fas fa-list-check"></i> Response Codes</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="resp-table">
+                    <thead>
+                        <tr><th>Code</th><th>Meaning</th><th>When You'll See It</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="code-tag code-2xx">200</span></td>
+                            <td>OK</td>
+                            <td>Transaction evaluated successfully. Check <code>verdict</code> for <code>approved</code>, <code>pending_review</code>, or <code>blocked</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="code-tag code-4xx">400</span></td>
+                            <td>Bad Request</td>
+                            <td>Missing or invalid fields in your request body. The response body will list each validation error.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="code-tag code-4xx">401</span></td>
+                            <td>Unauthorized</td>
+                            <td>Missing, invalid, or inactive API key.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="code-tag code-4xx">429</span></td>
+                            <td>Too Many Requests</td>
+                            <td>You've exceeded 100 requests in the current minute window. Retry after a short delay.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="code-tag code-5xx">500</span></td>
+                            <td>Server Error</td>
+                            <td>Unexpected internal error. If it persists, <a href="mailto:support@riskora.io" class="inline-link">contact support</a>.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- RIGHT TOC -->
+    <aside class="toc" id="toc">
+        <div class="toc-title">On This Page</div>
+        <a href="#introduction" class="toc-link active" data-toc="introduction">Introduction</a>
+        <a href="#setup-guide" class="toc-link" data-toc="setup-guide">Getting Started From Zero</a>
+        {% if not user.is_authenticated %}
+        <a href="#getting-started" class="toc-link" data-toc="getting-started">Quick Start</a>
+        {% if demo_api_key %}
+        <a href="#live-demo" class="toc-link" data-toc="live-demo">Live Demo</a>
+        {% endif %}
+        {% else %}
+        <a href="#getting-started" class="toc-link" data-toc="getting-started">Quick Links</a>
+        {% endif %}
+        <a href="#dev-divider" class="toc-link toc-divider" data-toc="dev-divider">For Your Developer</a>
+        <a href="#authentication" class="toc-link" data-toc="authentication">Authentication</a>
+        <a href="#endpoint" class="toc-link" data-toc="endpoint">Endpoint Reference</a>
+        <a href="#endpoint" class="toc-link indent" data-toc="endpoint">Request Fields</a>
+        <a href="#endpoint" class="toc-link indent" data-toc="endpoint">Example Request</a>
+        <a href="#endpoint" class="toc-link indent" data-toc="endpoint">Responses</a>
+        <a href="#webhooks" class="toc-link" data-toc="webhooks">Webhooks</a>
+        <a href="#feedback" class="toc-link" data-toc="feedback">Reporting Feedback</a>
+        <a href="#cross-merchant" class="toc-link" data-toc="cross-merchant">Cross-Merchant Protection</a>
+        <a href="#rate-limits" class="toc-link" data-toc="rate-limits">Rate Limits</a>
+        <a href="#response-codes" class="toc-link" data-toc="response-codes">Response Codes</a>
+    </aside>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+
+    var reveals = document.querySelectorAll('.reveal');
+    var revealObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+        });
+    }, { threshold: 0.08 });
+    reveals.forEach(function(el) { revealObs.observe(el); });
+
+    var sections = document.querySelectorAll('.section[id], .page-header[id], .developer-divider[id]');
+    var tocLinks = document.querySelectorAll('.toc-link[data-toc]');
+    function updateActive() {
+        var current = '';
+        var scrollY = window.scrollY + 100;
+        sections.forEach(function(s) {
+            if (s.offsetTop <= scrollY) current = s.id;
+        });
+        tocLinks.forEach(function(link) {
+            link.classList.toggle('active', link.getAttribute('data-toc') === current);
+        });
+    }
+    window.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+
+    var searchData = [];
+    document.querySelectorAll('.section, .developer-divider').forEach(function(sec) {
+        var title = (sec.querySelector('h2') || {}).textContent || '';
+        var text = sec.textContent || '';
+        var id = sec.id;
+        if (id) searchData.push({ title: title.trim(), text: text, id: id });
+    });
+    var searchInput = document.getElementById('searchInput');
+    var searchResults = document.getElementById('searchResults');
+    if (searchInput && searchResults) {
+        searchInput.addEventListener('input', function() {
+            var q = this.value.trim().toLowerCase();
+            if (q.length < 2) { searchResults.classList.remove('show'); return; }
+            var matches = searchData.filter(function(d) { return d.text.toLowerCase().indexOf(q) !== -1; });
+            if (matches.length === 0) {
+                searchResults.innerHTML = '<div class="search-no-results">No results found</div>';
+            } else {
+                searchResults.innerHTML = matches.map(function(m) {
+                    return '<div class="sr-item" onclick="document.getElementById(\'' + m.id + '\').scrollIntoView({behavior:\'smooth\'}); document.getElementById(\'searchResults\').classList.remove(\'show\'); document.getElementById(\'searchInput\').value=\'\';">' +
+                        '<div class="sr-section">' + m.title + '</div>' +
+                        '<div>' + m.text.substring(0, 100).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>') + '...</div></div>';
+                }).join('');
+            }
+            searchResults.classList.add('show');
+        });
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-box')) searchResults.classList.remove('show');
+        });
+    }
+
+    window.copyCode = function(btn) {
+        var code = btn.closest('.code-group').querySelector('code');
+        var text = code.innerText;
+        navigator.clipboard.writeText(text).then(function() {
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied';
+            btn.classList.add('copied');
+            setTimeout(function() { btn.innerHTML = '<i class="fas fa-copy"></i> Copy'; btn.classList.remove('copied'); }, 2000);
+        });
+    };
+
+    // ========== LIVE DEMO ==========
+    {% if not user.is_authenticated and demo_api_key %}
+    var DEMO_API_KEY = '{{ demo_api_key }}';
+    var DEMO_SCENARIOS = {
+        normal: {
+            label: 'Normal Purchase',
+            data: {
+                external_reference: 'DEMO-ORD-' + Date.now(),
+                buyer_id: 'demo_buyer_001',
+                buyer_email: 'chidi.nnaji@example.com',
+                amount: '12500.00',
+                currency: 'NGN',
+                ip_address: '105.112.44.78',
+                device_fingerprint: 'fp_abc123xyz',
+                buyer_account_age_days: 420,
+                buyer_past_orders_count: 18,
+                status: 'success',
+                payment_email: 'chidi.nnaji@example.com',
+                payment_name: 'Chidi Nnaji'
+            }
+        },
+        suspicious: {
+            label: 'Suspicious Purchase',
+            data: {
+                external_reference: 'DEMO-ORD-' + Date.now(),
+                buyer_id: 'demo_buyer_002',
+                buyer_email: 'newuser99@tempmail.com',
+                amount: '385000.00',
+                currency: 'NGN',
+                ip_address: '197.15.43.102',
+                device_fingerprint: 'fp_new_device_99',
+                buyer_account_age_days: 2,
+                buyer_past_orders_count: 0,
+                status: 'success',
+                payment_email: 'totally.different@other.com',
+                payment_name: 'A. Different Name'
+            }
+        },
+        fraudulent: {
+            label: 'Fraudulent Purchase',
+            data: {
+                external_reference: 'DEMO-ORD-' + Date.now(),
+                buyer_id: 'demo_buyer_003',
+                buyer_email: 'stolen.card@throwaway.net',
+                amount: '750000.00',
+                currency: 'NGN',
+                ip_address: '41.204.88.11',
+                device_fingerprint: 'fp_suspicious_abc',
+                buyer_account_age_days: 0,
+                buyer_past_orders_count: 0,
+                status: 'success',
+                payment_email: 'victim@unrelated-domain.com',
+                payment_name: 'Different Person Entirely'
+            }
+        }
+    };
+
+    var demoBusy = false;
+
+    window.runDemo = function(scenario) {
+        if (demoBusy) return;
+        demoBusy = true;
+
+        var btns = document.querySelectorAll('.demo-btn');
+        btns.forEach(function(b) { b.disabled = true; });
+
+        var boxSite = document.getElementById('demo-box-site');
+        var boxRiskora = document.getElementById('demo-box-riskora');
+        var arrow = document.getElementById('demo-arrow');
+        var arrowLabel = document.getElementById('demo-arrow-label');
+        var result = document.getElementById('demo-result');
+        result.classList.remove('show', 'approved', 'pending', 'blocked');
+
+        var s = DEMO_SCENARIOS[scenario];
+        s.data.external_reference = 'DEMO-ORD-' + Date.now();
+
+        function getCookie(name) {
+            var v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+            return v ? v.pop() : '';
+        }
+
+        boxSite.classList.add('active');
+        arrowLabel.textContent = 'Sending...';
+        arrow.className = 'demo-arrow sent';
+
+        setTimeout(function() {
+            boxSite.classList.remove('active');
+            boxRiskora.classList.add('active');
+            arrowLabel.textContent = 'Processing...';
+
+            var csrfToken = getCookie('csrftoken');
+            var headers = {
+                'Content-Type': 'application/json',
+                'X-API-Key': DEMO_API_KEY
+            };
+            if (csrfToken) headers['X-CSRFToken'] = csrfToken;
+
+            fetch('/check-transaction/', {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(s.data)
+            })
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+                boxRiskora.classList.remove('active');
+                arrow.className = 'demo-arrow received';
+                arrowLabel.textContent = 'Response!';
+
+                setTimeout(function() {
+                    arrow.className = 'demo-arrow';
+                    arrowLabel.innerHTML = '&nbsp;';
+                    showDemoResult(data);
+                    demoBusy = false;
+                    btns.forEach(function(b) { b.disabled = false; });
+                }, 900);
+            })
+            .catch(function(err) {
+                boxRiskora.classList.remove('active');
+                arrow.className = 'demo-arrow';
+                arrowLabel.innerHTML = '&nbsp;';
+                result.className = 'demo-result show blocked';
+                document.getElementById('demo-result-header').innerHTML = '<i class="fas fa-circle-xmark"></i> Error';
+                document.getElementById('demo-result-score').textContent = 'Request failed';
+                document.getElementById('demo-result-reasons').textContent = 'Could not reach the API. Please try again.';
+                document.getElementById('demo-result-raw').textContent = err.toString();
+                demoBusy = false;
+                btns.forEach(function(b) { b.disabled = false; });
+            });
+        }, 900);
+    };
+
+    function showDemoResult(data) {
+        var result = document.getElementById('demo-result');
+        var verdict = data.verdict || 'approved';
+        result.className = 'demo-result show ' + verdict;
+
+        var icon = verdict === 'approved' ? 'fa-circle-check' : verdict === 'pending_review' ? 'fa-clock' : 'fa-circle-xmark';
+        var label = verdict === 'approved' ? 'Approved' : verdict === 'pending_review' ? 'Pending Review' : 'Blocked';
+        document.getElementById('demo-result-header').innerHTML = '<i class="fas ' + icon + '"></i> ' + label;
+        document.getElementById('demo-result-score').textContent = 'Risk Score: ' + (data.risk_score != null ? data.risk_score : 'N/A');
+
+        var reasonsEl = document.getElementById('demo-result-reasons');
+        var reasons = data.reasons || [];
+        if (reasons.length === 0) {
+            reasonsEl.innerHTML = '<p>No risk signals detected. This transaction looks clean.</p>';
+        } else {
+            var html = '<p>Triggered ' + reasons.length + ' rule' + (reasons.length > 1 ? 's' : '') + ':</p><ul>';
+            reasons.forEach(function(r) {
+                var name = r.rule || r;
+                var pts = r.points != null ? ' (+' + r.points + ' pts)' : '';
+                html += '<li><strong>' + name.replace(/_/g, ' ') + '</strong>' + pts + '</li>';
+            });
+            html += '</ul>';
+            reasonsEl.innerHTML = html;
+        }
+
+        document.getElementById('demo-result-raw').textContent = JSON.stringify(data, null, 2);
+    }
+    {% endif %}
+})();
+</script>
+{% endblock %}

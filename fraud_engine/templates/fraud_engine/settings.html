@@ -1,0 +1,70 @@
+{% extends "fraud_engine/base.html" %}
+{% block title %}Settings — Riskora{% endblock %}
+{% block content %}
+<div class="section">
+    <h2><i class="fas fa-bell"></i> Push Notifications</h2>
+    <p style="font-size:0.9rem; color:#64748b; margin-bottom:1rem;">Get browser alerts when transactions are flagged or blocked. We'll send you a notification in real time so you can act quickly on suspicious activity.</p>
+    <button id="enable-push-btn" class="btn" onclick="enablePush()"><i class="fas fa-bell"></i> Enable Notifications</button>
+    <span id="push-status" style="font-size:0.85rem; color:#16a34a; margin-left:0.8rem; display:none;">Notifications enabled</span>
+</div>
+
+<div class="section">
+    <h2><i class="fas fa-sliders"></i> Configuration</h2>
+    <p style="font-size:0.9rem; color:#64748b; margin-bottom:1.2rem;">Your account settings are configured automatically based on your business category during signup. Contact support to adjust thresholds.</p>
+    <dl class="detail-list">
+        <dt>Business Category</dt>
+        <dd>{{ merchant.get_business_category_display }}</dd>
+        <dt>High-Value Threshold</dt>
+        <dd>NGN {{ merchant.high_value_amount_threshold|floatformat:0 }} — based on your {{ merchant.get_business_category_display|lower }} category</dd>
+        <dt>New Account Age Threshold</dt>
+        <dd>{{ merchant.new_account_age_threshold_days }} day{% if merchant.new_account_age_threshold_days != 1 %}s{% endif %}</dd>
+    </dl>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    var btn = document.getElementById('enable-push-btn');
+    var status = document.getElementById('push-status');
+    if ('Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window) {
+        if (Notification.permission === 'granted') { btn.style.display = 'none'; status.style.display = 'inline'; }
+    } else {
+        btn.style.display = 'none';
+    }
+})();
+function enablePush() {
+    var btn = document.getElementById('enable-push-btn');
+    var status = document.getElementById('push-status');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enabling...';
+    Notification.requestPermission().then(function(permission) {
+        if (permission !== 'granted') { btn.disabled = false; btn.innerHTML = '<i class="fas fa-bell"></i> Enable Notifications'; return; }
+        return navigator.serviceWorker.register('/sw.js');
+    }).then(function(reg) {
+        if (!reg) return;
+        var vapidKey = '{{ vapid_public_key }}';
+        var applicationServerKey = urlBase64ToUint8Array(vapidKey);
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey });
+    }).then(function(sub) {
+        if (!sub) return;
+        var body = { endpoint: sub.endpoint, keys: { p256dh: sub.toJSON().keys.p256dh, auth: sub.toJSON().keys.auth } };
+        return fetch('/push-subscribe/', { method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')}, body: JSON.stringify(body) });
+    }).then(function(resp) {
+        if (resp && resp.ok) { btn.style.display = 'none'; status.style.display = 'inline'; }
+        else { btn.disabled = false; btn.innerHTML = '<i class="fas fa-bell"></i> Enable Notifications'; }
+    }).catch(function() { btn.disabled = false; btn.innerHTML = '<i class="fas fa-bell"></i> Enable Notifications'; });
+}
+function urlBase64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - base64String.length % 4) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(base64), arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+}
+function getCookie(name) {
+    var v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return v ? v.pop() : '';
+}
+</script>
+{% endblock %}

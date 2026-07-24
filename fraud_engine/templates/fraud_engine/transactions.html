@@ -1,0 +1,84 @@
+{% extends "fraud_engine/base.html" %}
+{% block title %}Transactions — Riskora{% endblock %}
+{% block content %}
+<div class="section">
+    <h2><i class="fas fa-receipt"></i> Transaction History</h2>
+
+    <form method="get" class="filter-bar">
+        <div>
+            <label for="verdict-filter">Verdict</label>
+            <select name="verdict" id="verdict-filter">
+                <option value="">All</option>
+                <option value="approved" {% if request.GET.verdict == 'approved' %}selected{% endif %}>Approved</option>
+                <option value="pending_review" {% if request.GET.verdict == 'pending_review' %}selected{% endif %}>Pending Review</option>
+                <option value="blocked" {% if request.GET.verdict == 'blocked' %}selected{% endif %}>Blocked</option>
+            </select>
+        </div>
+        <div>
+            <label for="date-from">From</label>
+            <input type="date" id="date-from" name="date_from" value="{{ request.GET.date_from }}">
+        </div>
+        <div>
+            <label for="date-to">To</label>
+            <input type="date" id="date-to" name="date_to" value="{{ request.GET.date_to }}">
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn">Filter</button>
+            <a href="{% url 'transactions' %}" class="btn btn-outline">Clear</a>
+        </div>
+    </form>
+
+    {% if page_obj %}
+    <div style="overflow-x:auto;">
+        <table class="data-table txn-history">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Buyer ID</th>
+                    <th>Amount</th>
+                    <th>Score</th>
+                    <th>Verdict</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for txn in page_obj %}
+                <tr class="clickable-row" onclick="window.location='{% url 'transaction_detail' txn.id %}'">
+                    <td style="font-weight:600;">{{ txn.external_reference }}</td>
+                    <td>{{ txn.buyer_id|truncatechars:20 }}</td>
+                    <td>{{ txn.currency }} {{ txn.amount|floatformat:2 }}</td>
+                    <td>{{ txn.fraud_flag.risk_score }}</td>
+                    <td>
+                        {% if txn.fraud_flag.status == 'approved' %}
+                        <span class="badge badge-approved">Approved</span>
+                        {% elif txn.fraud_flag.status == 'pending_review' %}
+                        <span class="badge badge-pending">Pending Review</span>
+                        {% elif txn.fraud_flag.status == 'blocked' %}
+                        <span class="badge badge-blocked">Blocked</span>
+                        {% endif %}
+                    </td>
+                    <td style="color:#64748b;">{{ txn.created_at|date:"M d, Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <p class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} total)</p>
+        <div class="page-links">
+            {% if page_obj.has_previous %}
+            <a href="?page=1{% if request.GET.verdict %}&verdict={{ request.GET.verdict }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}">First</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.verdict %}&verdict={{ request.GET.verdict }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}">Prev</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.verdict %}&verdict={{ request.GET.verdict }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.verdict %}&verdict={{ request.GET.verdict }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}">Last</a>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <p style="color:#64748b; font-size:0.9rem; text-align:center; padding:2rem 0;">No transactions found.</p>
+    {% endif %}
+</div>
+{% endblock %}

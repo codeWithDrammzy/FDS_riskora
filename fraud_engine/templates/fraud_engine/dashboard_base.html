@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard — Riskora{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.6; }
+
+        /* Top nav — matches docs.html */
+        .topnav { background: #1e3a5f; padding: 0.9rem 2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .topnav .brand { color: #fff; font-size: 1.3rem; font-weight: 700; text-decoration: none; letter-spacing: 0.5px; }
+        .topnav .nav-right { display: flex; align-items: center; gap: 0.4rem; }
+        .topnav .nav-links a, .topnav .nav-links span.nav-disabled {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            color: rgba(255,255,255,0.85); text-decoration: none;
+            padding: 0.4rem 0.9rem; border-radius: 6px;
+            font-size: 0.88rem; font-weight: 500; transition: background 0.2s, color 0.2s;
+        }
+        .topnav .nav-links a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .topnav .nav-links a.active { background: rgba(255,255,255,0.15); color: #fff; }
+        .topnav .nav-links .nav-disabled { color: rgba(255,255,255,0.4); cursor: not-allowed; }
+        .topnav .merchant-name { color: rgba(255,255,255,0.65); font-size: 0.85rem; margin-right: 0.8rem; }
+        .topnav .logout { color: #f87171; font-size: 0.85rem; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+        .topnav .logout:hover { color: #fca5a5; }
+
+        /* Main content area */
+        .main-content { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+        /* Messages */
+        .alert { border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+        /* Section cards — matches docs.html */
+        .section { background: #fff; border-radius: 10px; padding: 1.8rem 2rem; margin-bottom: 1.8rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 4px solid #1e3a5f; }
+        .section h2 { font-size: 1.2rem; font-weight: 700; color: #1e3a5f; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.55rem; }
+        .section h2 i { color: #3b82f6; font-size: 1.05rem; }
+        .section h3 { font-size: 1rem; font-weight: 700; color: #1e3a5f; margin-bottom: 0.8rem; }
+        .section p { font-size: 0.95rem; color: #334155; }
+
+        /* Stat cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-bottom: 1.8rem; }
+        .stat-card { background: #fff; border-radius: 10px; padding: 1.3rem 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 4px solid #1e3a5f; }
+        .stat-card .stat-label { font-size: 0.78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+        .stat-card .stat-value { font-size: 1.8rem; font-weight: 800; }
+        .stat-card.approved { border-left-color: #16a34a; }
+        .stat-card.approved .stat-value { color: #16a34a; }
+        .stat-card.pending { border-left-color: #ea580c; }
+        .stat-card.pending .stat-value { color: #ea580c; }
+        .stat-card.blocked { border-left-color: #dc2626; }
+        .stat-card.blocked .stat-value { color: #dc2626; }
+
+        /* Tables — matches docs.html resp-table */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .data-table th { background: #1e3a5f; color: #fff; text-align: left; padding: 0.65rem 0.8rem; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .data-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid #e2e8f0; }
+        .data-table tbody tr:nth-child(even) { background: #f8fafc; }
+        .data-table tbody tr:hover { background: #f1f5f9; }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+
+        /* Verdict badges */
+        .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-approved { background: #dcfce7; color: #166534; }
+        .badge-pending { background: #fff7ed; color: #9a3412; }
+        .badge-blocked { background: #fee2e2; color: #991b1b; }
+
+        /* Buttons — matches docs.html */
+        .btn { display: inline-block; padding: 0.5rem 1.2rem; background: #3b82f6; color: #fff; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 0.2s, box-shadow 0.2s; box-shadow: 0 2px 6px rgba(59,130,246,0.3); }
+        .btn:hover { background: #2563eb; box-shadow: 0 4px 12px rgba(59,130,246,0.4); }
+        .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+        .btn-outline { background: #f1f5f9; color: #475569; box-shadow: none; border: 1px solid #e2e8f0; }
+        .btn-outline:hover { background: #e2e8f0; box-shadow: none; }
+
+        /* Links */
+        a.link { color: #3b82f6; text-decoration: none; font-weight: 600; }
+        a.link:hover { text-decoration: underline; }
+
+        /* Code */
+        code { background: #f1f5f9; color: #1e3a5f; padding: 0.15rem 0.4rem; border-radius: 3px; font-size: 0.85rem; font-family: 'Fira Code', 'Consolas', monospace; }
+        .code-block { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 1rem 1.2rem; font-family: 'Fira Code', 'Consolas', monospace; font-size: 0.85rem; line-height: 1.6; overflow-x: auto; word-break: break-all; }
+
+        /* Filters form */
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; padding: 1rem 1.2rem; background: #f1f5f9; border-radius: 8px; margin-bottom: 1.5rem; }
+        .filter-bar label { display: block; font-size: 0.78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.3rem; }
+        .filter-bar select, .filter-bar input[type="date"] { padding: 0.45rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem; background: #fff; }
+        .filter-bar select:focus, .filter-bar input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+
+        /* Pagination */
+        .pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+        .pagination .page-info { font-size: 0.85rem; color: #64748b; }
+        .pagination .page-links { display: flex; gap: 0.5rem; }
+        .pagination .page-links a { padding: 0.4rem 0.8rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.85rem; color: #475569; text-decoration: none; background: #fff; transition: background 0.2s; }
+        .pagination .page-links a:hover { background: #f1f5f9; }
+
+        /* Detail grid */
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; margin-bottom: 2rem; }
+        .detail-grid .full-width { grid-column: 1 / -1; }
+
+        /* Detail list */
+        .detail-list dt { font-size: 0.78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.15rem; }
+        .detail-list dd { font-size: 0.95rem; color: #1e293b; margin-bottom: 1rem; }
+
+        /* Score display */
+        .score-display { display: flex; align-items: center; gap: 2rem; margin-bottom: 1.5rem; }
+        .score-display .score-label { font-size: 0.78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.2rem; }
+        .score-display .score-value { font-size: 2.2rem; font-weight: 800; }
+
+        /* Rule cards */
+        .rule-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 0.75rem; }
+        .rule-card .rule-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+        .rule-card .rule-name { font-size: 0.9rem; font-weight: 600; color: #1e3a5f; display: flex; align-items: center; gap: 0.4rem; }
+        .rule-card .rule-points { font-size: 0.85rem; font-weight: 700; }
+        .rule-card .rule-detail { font-size: 0.85rem; color: #64748b; font-family: 'Fira Code', 'Consolas', monospace; background: #f8fafc; padding: 0.5rem 0.7rem; border-radius: 4px; margin-top: 0.4rem; }
+        .rule-card .rule-detail p { font-family: inherit; font-size: 0.85rem; color: #64748b; }
+
+        .score-total { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; margin-top: 1rem; border-top: 2px solid #e2e8f0; }
+
+        /* Back link */
+        .back-link { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.88rem; font-weight: 500; color: #3b82f6; text-decoration: none; margin-bottom: 1.5rem; }
+        .back-link:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .detail-grid { grid-template-columns: 1fr; }
+            .topnav .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <a href="/" class="brand"><i class="fas fa-shield-halved"></i> Riskora</a>
+    <div class="nav-right">
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="fas fa-gauge-high"></i> Dashboard</a>
+            <a href="{% url 'transactions' %}" class="{% if request.resolver_match.url_name == 'transactions' %}active{% endif %}"><i class="fas fa-receipt"></i> Transactions</a>
+            <a href="{% url 'docs' %}" class="{% if request.resolver_match.url_name == 'docs' %}active{% endif %}"><i class="fas fa-book"></i> Docs</a>
+            <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><i class="fas fa-gear"></i> Settings</a>
+        </div>
+        <span class="merchant-name">{% if request.user.merchant %}{{ request.user.merchant.name }}{% else %}{{ request.user.get_username }}{% endif %}</span>
+        <a href="{% url 'logout' %}" class="logout"><i class="fas fa-right-from-bracket"></i> Log out</a>
+    </div>
+</nav>
+
+<main class="main-content">
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert {% if 'error' in message.tags %}alert-error{% else %}alert-success{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

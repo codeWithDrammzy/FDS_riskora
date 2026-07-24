@@ -1,0 +1,130 @@
+{% extends "fraud_engine/base.html" %}
+{% block title %}Transaction {{ transaction.external_reference }} — Riskora{% endblock %}
+{% block content %}
+<a href="{% url 'transactions' %}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Transactions</a>
+
+<div class="detail-grid">
+    <div class="section" style="margin-bottom:0;">
+        <h2><i class="fas fa-file-lines"></i> Transaction Details</h2>
+        <dl class="detail-list">
+            <dt>External Reference</dt>
+            <dd>{{ transaction.external_reference }}</dd>
+            <dt>Amount</dt>
+            <dd>{{ transaction.currency }} {{ transaction.amount|floatformat:2 }}</dd>
+            <dt>Buyer ID</dt>
+            <dd>{{ transaction.buyer_id }}</dd>
+            <dt>Buyer Email</dt>
+            <dd>{{ transaction.buyer_email|default:"—" }}</dd>
+            <dt>IP Address</dt>
+            <dd>{{ transaction.ip_address|default:"—" }}</dd>
+            <dt>Device Fingerprint</dt>
+            <dd>{{ transaction.device_fingerprint|default:"—" }}</dd>
+            <dt>Buyer Account Age</dt>
+            <dd>{{ transaction.buyer_account_age_days }} day{% if transaction.buyer_account_age_days != 1 %}s{% endif %}</dd>
+            <dt>Past Orders</dt>
+            <dd>{{ transaction.buyer_past_orders_count }}</dd>
+            <dt>Transaction Status</dt>
+            <dd>{{ transaction.get_status_display }}</dd>
+            <dt>Checked At</dt>
+            <dd>{{ transaction.created_at|date:"M d, Y H:i:s" }}</dd>
+        </dl>
+    </div>
+
+    <div class="section" style="margin-bottom:0;">
+        <h2><i class="fas fa-shield-halved"></i> Fraud Assessment</h2>
+
+        <div class="score-display">
+            <div>
+                <p class="score-label">Risk Score</p>
+                <p class="score-value {% if fraud_flag.risk_score >= 60 %}text-red-600{% elif fraud_flag.risk_score >= 30 %}text-orange-500{% else %}text-green-600{% endif %}" style="{% if fraud_flag.risk_score >= 60 %}color:#dc2626;{% elif fraud_flag.risk_score >= 30 %}color:#ea580c;{% else %}color:#16a34a;{% endif %}">{{ fraud_flag.risk_score }}</p>
+            </div>
+            <div>
+                <p class="score-label">Verdict</p>
+                {% if fraud_flag.status == 'approved' %}
+                <span class="badge badge-approved" style="font-size:0.9rem; padding:0.35rem 0.8rem;">Approved</span>
+                {% elif fraud_flag.status == 'pending_review' %}
+                <span class="badge badge-pending" style="font-size:0.9rem; padding:0.35rem 0.8rem;">Pending Review</span>
+                {% elif fraud_flag.status == 'blocked' %}
+                <span class="badge badge-blocked" style="font-size:0.9rem; padding:0.35rem 0.8rem;">Blocked</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <h3 style="margin-bottom:0.8rem;"><i class="fas fa-list-check" style="color:#3b82f6; margin-right:0.3rem;"></i> Why This Verdict</h3>
+        {% if fraud_flag.reasons %}
+        <div>
+            {% for reason in fraud_flag.reasons %}
+            <div class="rule-card">
+                <div class="rule-header">
+                    <span class="rule-name"><i class="fas fa-exclamation-triangle" style="color:#ea580c; font-size:0.85rem;"></i> {{ reason.rule|default:"Rule" }}</span>
+                    <span class="rule-points" style="{% if reason.points >= 30 %}color:#dc2626;{% elif reason.points >= 20 %}color:#ea580c;{% else %}color:#ca8a04;{% endif %}">+{{ reason.points }}</span>
+                </div>
+                {% if reason.detail %}
+                <div class="rule-detail">
+                    {% if reason.detail.items %}
+                    <p>{{ reason.detail }}</p>
+                    {% else %}
+                    <p>{{ reason.detail }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div class="score-total">
+                <span style="font-weight:700; color:#1e3a5f;">Total Score</span>
+                <span class="score-value" style="font-size:1.1rem; {% if fraud_flag.risk_score >= 60 %}color:#dc2626;{% elif fraud_flag.risk_score >= 30 %}color:#ea580c;{% else %}color:#16a34a;{% endif %}">{{ fraud_flag.risk_score }}</span>
+            </div>
+        </div>
+        {% else %}
+        <p style="color:#64748b; font-size:0.9rem;">No specific rules were triggered. The transaction was scored based on default factors.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if fraud_flag.status == 'pending_review' or fraud_flag.status == 'blocked' %}
+<div class="section">
+    <h2><i class="fas fa-comment-dots"></i> Merchant Feedback</h2>
+    <p style="font-size:0.88rem; color:#64748b; margin-bottom:1rem;">Help us improve detection accuracy. Report the real outcome of this transaction.</p>
+
+    {% if feedback %}
+    <div style="background:{% if feedback.outcome == 'confirmed_fraud' %}#fee2e2{% else %}#dcfce7{% endif %}; border-radius:8px; padding:1rem 1.2rem; margin-bottom:1rem;">
+        <p style="font-weight:700; color:{% if feedback.outcome == 'confirmed_fraud' %}#991b1b{% else %}#166534{% endif %}; margin-bottom:0.3rem;">
+            {% if feedback.outcome == 'confirmed_fraud' %}
+            <i class="fas fa-check-circle"></i> You confirmed this as fraud on {{ feedback.resolved_at|date:"M d, Y H:i" }}
+            {% else %}
+            <i class="fas fa-times-circle"></i> You marked this as a false positive on {{ feedback.resolved_at|date:"M d, Y H:i" }}
+            {% endif %}
+        </p>
+        {% if feedback.notes %}
+        <p style="font-size:0.85rem; color:#64748b; margin:0;">Note: {{ feedback.notes }}</p>
+        {% endif %}
+    </div>
+    <div style="display:flex; gap:0.6rem;">
+        <form method="POST" action="{% url 'submit_feedback' transaction.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="outcome" value="confirmed_fraud">
+            <button type="submit" class="btn btn-sm" style="background:{% if feedback.outcome == 'confirmed_fraud' %}#991b1b{% else %}#475569{% endif %}; box-shadow:none;"><i class="fas fa-flag"></i> Confirm Fraud</button>
+        </form>
+        <form method="POST" action="{% url 'submit_feedback' transaction.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="outcome" value="false_positive">
+            <button type="submit" class="btn btn-sm" style="background:{% if feedback.outcome == 'false_positive' %}#166534{% else %}#475569{% endif %}; box-shadow:none;"><i class="fas fa-check"></i> False Positive</button>
+        </form>
+    </div>
+    {% else %}
+    <div style="display:flex; gap:0.6rem;">
+        <form method="POST" action="{% url 'submit_feedback' transaction.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="outcome" value="confirmed_fraud">
+            <button type="submit" class="btn btn-sm" style="background:#dc2626; box-shadow:none;"><i class="fas fa-flag"></i> Confirm Fraud</button>
+        </form>
+        <form method="POST" action="{% url 'submit_feedback' transaction.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="outcome" value="false_positive">
+            <button type="submit" class="btn btn-sm" style="background:#16a34a; box-shadow:none;"><i class="fas fa-check"></i> Mark as False Positive</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "fraud_engine/base.html" %}
+
+{% block title %}Sign Up — Riskora{% endblock %}
+
+{% block extra_css %}
+<style>
+    .center-wrap { display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 60px); padding: 2.5rem 1rem; }
+
+    .card { background: #fff; border-radius: 10px; padding: 2.2rem 2.2rem 1.8rem; width: 100%; max-width: 560px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 4px solid #1e3a5f; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; }
+    .form-grid .full-width { grid-column: 1 / -1; }
+    .card h1 { font-size: 1.5rem; font-weight: 700; color: #1e3a5f; margin-bottom: 0.3rem; }
+    .card .subtitle { font-size: 0.92rem; color: #64748b; margin-bottom: 1.5rem; }
+
+    .messages { list-style: none; padding: 0; margin-bottom: 1rem; }
+    .messages li { background: #fee2e2; color: #991b1b; padding: 0.55rem 0.8rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.85rem; }
+
+    label { display: block; margin-top: 1rem; font-weight: 600; font-size: 0.85rem; color: #1e3a5f; }
+    input, select { width: 100%; padding: 0.6rem 0.7rem; margin-top: 0.3rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; background: #f8fafc; transition: border-color 0.2s, box-shadow 0.2s; }
+    input:focus, select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+
+    .btn { margin-top: 1.5rem; width: 100%; padding: 0.7rem; background: #3b82f6; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 6px rgba(59,130,246,0.3); transition: background 0.2s, box-shadow 0.2s; }
+    .btn:hover { background: #2563eb; box-shadow: 0 4px 12px rgba(59,130,246,0.4); }
+
+    .category-hint { font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem; }
+    .footer-link { text-align: center; margin-top: 1rem; font-size: 0.82rem; color: #94a3b8; }
+    .footer-link a { color: #3b82f6; text-decoration: none; font-weight: 600; }
+    .footer-link a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="center-wrap">
+    <div class="card">
+        <h1>Create Your Account</h1>
+        <p class="subtitle">Start protecting your business from fraud in minutes.</p>
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div>
+                    <label for="business_name">Business Name</label>
+                    <input type="text" id="business_name" name="business_name" value="{{ business_name|default:'' }}" required>
+                </div>
+                <div>
+                    <label for="business_category">Business Category</label>
+                    <select id="business_category" name="business_category" required>
+                        <option value="">— Select —</option>
+                        {% for value, label in categories %}
+                        <option value="{{ value }}" {% if business_category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="category-hint">Sets default fraud thresholds. Adjustable later.</div>
+                </div>
+                <div>
+                    <label for="email">Owner Email</label>
+                    <input type="email" id="email" name="email" value="{{ email|default:'' }}" required>
+                </div>
+                <div>
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" value="{{ username|default:'' }}" required>
+                </div>
+                <div>
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div>
+                    <label for="password_confirm">Confirm Password</label>
+                    <input type="password" id="password_confirm" name="password_confirm" required>
+                </div>
+            </div>
+            <button type="submit" class="btn">Create Account</button>
+        </form>
+
+        <div class="footer-link">
+            Already have an account? <a href="{% url 'login' %}">Log in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

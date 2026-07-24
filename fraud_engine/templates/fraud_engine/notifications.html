@@ -1,0 +1,36 @@
+{% extends "fraud_engine/base.html" %}
+{% block title %}Notifications — Riskora{% endblock %}
+{% block content %}
+<div class="section">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;">
+        <h2 style="margin-bottom:0;"><i class="fas fa-bell"></i> Notifications
+            {% if unread_count %}<span style="font-size:0.8rem; font-weight:600; color:#fff; background:#ef4444; border-radius:999px; padding:0.1rem 0.5rem; margin-left:0.5rem;">{{ unread_count }}</span>{% endif %}
+        </h2>
+        {% if unread_count %}
+        <form method="post" action="{% url 'notifications' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline"><i class="fas fa-check-double"></i> Mark all read</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if notifications %}
+    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+        {% for notif in notifications %}
+        <a href="{% url 'notification_mark_read' notif.id %}" style="display:flex; align-items:flex-start; gap:0.8rem; padding:1rem 1.2rem; border-radius:8px; text-decoration:none; color:inherit; border:1px solid {% if notif.is_read %}var(--border){% else %}var(--blue){% endif %}; background:{% if notif.is_read %}var(--bg-card){% else %}rgba(59,130,246,0.04){% endif %}; transition:background 0.15s;">
+            <i class="fas fa-{% if 'blocked' in notif.message %}ban{% else %}exclamation-triangle{% endif %}" style="margin-top:0.15rem; font-size:0.9rem; color:{% if 'blocked' in notif.message %}#dc2626{% else %}#ea580c{% endif %};"></i>
+            <div style="flex:1; min-width:0;">
+                <p style="font-size:0.9rem; margin-bottom:0.2rem; font-weight:{% if notif.is_read %}400{% else %}600{% endif %};">{{ notif.message }}</p>
+                <p style="font-size:0.78rem; color:var(--text-muted);">{{ notif.created_at|date:"M d, Y H:i" }}</p>
+            </div>
+            {% if not notif.is_read %}
+            <span style="width:8px; height:8px; border-radius:50%; background:#3b82f6; flex-shrink:0; margin-top:0.4rem;"></span>
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--text-muted); font-size:0.9rem; text-align:center; padding:2rem 0;">No notifications yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

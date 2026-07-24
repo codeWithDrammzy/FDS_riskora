@@ -1,0 +1,185 @@
+{% extends "fraud_engine/base.html" %}
+{% block title %}Dashboard — Riskora{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <p class="stat-label">Total Checked</p>
+        <p class="stat-value" style="color:#1e293b;">{{ total_transactions }}</p>
+    </div>
+    <div class="stat-card approved">
+        <p class="stat-label">Approved</p>
+        <p class="stat-value">{{ approved_count }}</p>
+    </div>
+    <div class="stat-card pending">
+        <p class="stat-label">Pending Review</p>
+        <p class="stat-value">{{ pending_count }}</p>
+    </div>
+    <div class="stat-card blocked">
+        <p class="stat-label">Blocked</p>
+        <p class="stat-value">{{ blocked_count }}</p>
+    </div>
+    <div class="stat-card feedback">
+        <p class="stat-label">Feedback Given</p>
+        <p class="stat-value">{{ feedback_count }}</p>
+    </div>
+</div>
+
+<div class="section">
+    <h2><i class="fas fa-clock-rotate-left"></i> Recent Activity</h2>
+    {% if recent_transactions %}
+    <div style="overflow-x:auto;">
+        <table class="data-table recent-activity">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Amount</th>
+                    <th>Risk Score</th>
+                    <th>Verdict</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for txn in recent_transactions %}
+                <tr class="clickable-row" onclick="window.location='{% url 'transaction_detail' txn.id %}'">
+                    <td style="font-weight:600;">{{ txn.external_reference }}</td>
+                    <td>{{ txn.currency }} {{ txn.amount|floatformat:2 }}</td>
+                    <td>{{ txn.fraud_flag.risk_score }}</td>
+                    <td>
+                        {% if txn.fraud_flag.status == 'approved' %}
+                        <span class="badge badge-approved">Approved</span>
+                        {% elif txn.fraud_flag.status == 'pending_review' %}
+                        <span class="badge badge-pending">Pending Review</span>
+                        {% elif txn.fraud_flag.status == 'blocked' %}
+                        <span class="badge badge-blocked">Blocked</span>
+                        {% endif %}
+                    </td>
+                    <td style="color:#64748b;">{{ txn.created_at|date:"M d, H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color:#64748b; font-size:0.9rem;">No transactions checked yet. Send a request to <code>/check-transaction/</code> with your API key to get started.</p>
+    {% endif %}
+</div>
+
+<div class="detail-grid">
+    <div class="section" style="margin-bottom:0;">
+        <h2><i class="fas fa-key"></i> Developer</h2>
+
+        <div style="margin-bottom:1rem;">
+            <p style="font-size:0.78rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.4rem;">API URL</p>
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+                <div class="code-block" style="flex:1;">{{ api_url }}</div>
+                <button onclick="copyApiUrl()" class="btn btn-sm btn-outline" style="white-space:nowrap;">Copy</button>
+            </div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+            <p style="font-size:0.78rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.4rem;">API Key</p>
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+                <div id="api-key-masked" class="code-block" style="flex:1;">{{ merchant.api_key|slice:":8" }}...{{ merchant.api_key|slice:"-4:" }}</div>
+                <div id="api-key-full" class="code-block" style="flex:1; display:none;">{{ merchant.api_key }}</div>
+                <button onclick="toggleApiKey()" class="btn btn-sm" style="white-space:nowrap;">Reveal</button>
+                <button onclick="copyApiKey()" class="btn btn-sm btn-outline" style="white-space:nowrap;">Copy</button>
+            </div>
+        </div>
+        <p style="font-size:0.82rem; color:#94a3b8;">Include this key in the <code>X-API-Key</code> header when calling the API.</p>
+    </div>
+    <script>
+    function toggleApiKey() {
+        var masked = document.getElementById('api-key-masked');
+        var full = document.getElementById('api-key-full');
+        var btn = event.target;
+        if (masked.style.display === 'none') {
+            masked.style.display = '';
+            full.style.display = 'none';
+            btn.textContent = 'Reveal';
+        } else {
+            masked.style.display = 'none';
+            full.style.display = '';
+            btn.textContent = 'Hide';
+        }
+    }
+    function copyApiUrl() {
+        var url = '{{ api_url }}';
+        var btn = event.target;
+        var orig = btn.textContent;
+        navigator.clipboard.writeText(url).then(function() {
+            btn.textContent = 'Copied!';
+            setTimeout(function() { btn.textContent = orig; }, 2000);
+        }, function() {
+            alert('Failed to copy');
+        });
+    }
+    function copyApiKey() {
+        var key = '{{ merchant.api_key }}';
+        var btn = event.target;
+        var orig = btn.textContent;
+        navigator.clipboard.writeText(key).then(function() {
+            btn.textContent = 'Copied!';
+            setTimeout(function() { btn.textContent = orig; }, 2000);
+        }, function() {
+            alert('Failed to copy');
+        });
+    }
+    </script>
+
+    <div class="section" style="margin-bottom:0;">
+        <h2><i class="fas fa-sliders"></i> Configuration</h2>
+        <dl class="detail-list">
+            <dt>Business Category</dt>
+            <dd>{{ merchant.get_business_category_display }}</dd>
+            <dt>High-Value Threshold</dt>
+            <dd>NGN {{ merchant.high_value_amount_threshold|floatformat:0 }} — based on your {{ merchant.get_business_category_display|lower }} category</dd>
+            <dt>New Account Age Threshold</dt>
+            <dd>{{ merchant.new_account_age_threshold_days }} day{% if merchant.new_account_age_threshold_days != 1 %}s{% endif %}</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="section">
+    <h2><i class="fas fa-webhook"></i> Webhook Configuration</h2>
+    <p style="font-size:0.85rem; color:#64748b; margin-bottom:1rem;">Receive real-time HTTP POST notifications when transactions are flagged or blocked.</p>
+    <form method="POST" action="{% url 'webhook_config' %}" style="max-width:600px;">
+        {% csrf_token %}
+        <div style="margin-bottom:1rem;">
+            <label style="font-size:0.78rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; display:block; margin-bottom:0.3rem;">Webhook URL</label>
+            <input type="url" name="webhook_url" value="{{ merchant.webhook_url|default:'' }}" placeholder="https://your-server.com/riskora-webhook" style="width:100%; padding:0.6rem 0.8rem; border:1px solid #e2e8f0; border-radius:6px; font-size:0.9rem; font-family:monospace; box-sizing:border-box;">
+            <p style="font-size:0.78rem; color:#94a3b8; margin-top:0.3rem;">Leave empty to disable webhooks. We will POST to this URL when a transaction scores <code>pending_review</code> or <code>blocked</code>.</p>
+        </div>
+        <div style="margin-bottom:1rem;">
+            <p style="font-size:0.78rem; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.3rem;">Webhook Secret</p>
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+                <div id="webhook-secret-masked" class="code-block" style="flex:1;">{{ merchant.webhook_secret|slice:":8" }}...{{ merchant.webhook_secret|slice:"-4:" }}</div>
+                <div id="webhook-secret-full" class="code-block" style="flex:1; display:none;">{{ merchant.webhook_secret }}</div>
+                <button type="button" onclick="toggleWebhookSecret()" class="btn btn-sm" style="white-space:nowrap;">Reveal</button>
+            </div>
+            <p style="font-size:0.78rem; color:#94a3b8; margin-top:0.3rem;">Use this secret to verify incoming webhooks. Compute HMAC-SHA256 of the raw request body with this secret and compare to the <code>X-Riskora-Signature</code> header.</p>
+        </div>
+        <button type="submit" class="btn"><i class="fas fa-save"></i> Save Webhook Settings</button>
+    </form>
+</div>
+<script>
+function toggleWebhookSecret() {
+    var masked = document.getElementById('webhook-secret-masked');
+    var full = document.getElementById('webhook-secret-full');
+    var btn = event.target;
+    if (masked.style.display === 'none') {
+        masked.style.display = '';
+        full.style.display = 'none';
+        btn.textContent = 'Reveal';
+    } else {
+        masked.style.display = 'none';
+        full.style.display = '';
+        btn.textContent = 'Hide';
+    }
+}
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+</script>
+{% endblock %}
